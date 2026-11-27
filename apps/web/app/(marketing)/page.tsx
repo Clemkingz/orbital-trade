@@ -3,7 +3,7 @@ import { Footer } from "@/components/landing/Footer";
 import { Hero } from "@/components/landing/Hero";
 import { MarketBand } from "@/components/landing/MarketBand";
 import { MarketNews } from "@/components/landing/MarketNews";
-import { Faq, FeaturedTraders, FinalCta, HowItWorks, Security } from "@/components/landing/Sections";
+import { Faq, FeaturedTraders, FinalCta, HowItWorks, Plans, Security, WithdrawalExamples } from "@/components/landing/Sections";
 import { SiteNav } from "@/components/landing/SiteNav";
 import { BRAND } from "@orbit/ui/lib/config";
 
@@ -31,6 +31,8 @@ export default function LandingPage() {
         <Hero />
         <MarketBand />
         <HowItWorks />
+        <Plans />
+        <WithdrawalExamples />
         <MarketNews />
         <FeaturedTraders />
         <Security />

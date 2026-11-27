@@ -10,6 +10,7 @@ import { cn } from "@orbit/ui/lib/cn";
 
 const LINKS = [
   { href: "#how-it-works", label: "How it works" },
+  { href: "#plans", label: "Plans" },
   { href: "#traders", label: "Traders" },
   { href: "#news", label: "News" },
   { href: "#faq", label: "FAQ" },

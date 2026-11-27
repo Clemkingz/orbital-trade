@@ -17,7 +17,7 @@ export function MarketNews() {
   const shown = useMemo(() => (items ?? []).filter((n) => filter === "All" || n.category === filter).slice(0, 10), [items, filter]);
 
   return (
-    <section id="news" className="bg-surface py-20 sm:py-24">
+    <section id="news" className="border-t border-border/60 bg-surface-alt py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div>

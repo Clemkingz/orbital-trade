@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowRight, BadgeCheck, ChevronDown, Fingerprint, KeyRound, Landmark, ScrollText, ShieldCheck, ShoppingCart, UserPlus, Wallet, Users } from "lucide-react";
+import { ArrowRight, BadgeCheck, ChevronDown, Crown, Fingerprint, Gem, KeyRound, Landmark, ScrollText, ShieldCheck, ShoppingCart, Sparkles, Ticket, UserPlus, Wallet, Users } from "lucide-react";
 import { OrbitGlobe } from "@orbit/ui/components/brand/OrbitGlobe";
 import { TraderCard } from "@/components/traders/TraderCard";
 import { ButtonLink } from "@orbit/ui/components/ui/Button";
@@ -48,6 +48,100 @@ export function HowItWorks() {
             </Reveal>
           ))}
         </ol>
+      </div>
+    </section>
+  );
+}
+
+const PLANS = [
+  { name: "Bronze", amount: "$500", icon: Ticket, tone: "border-orange-700/20 bg-gradient-to-br from-orange-50 via-white to-amber-100 text-orange-950", accent: "bg-orange-700", glow: "hover:shadow-[0_18px_45px_-24px_rgba(194,65,12,0.45)]" },
+  { name: "Platinum", amount: "$3,000", icon: Sparkles, tone: "border-slate-400/40 bg-gradient-to-br from-slate-50 via-white to-slate-200 text-slate-900", accent: "bg-slate-500", glow: "hover:shadow-[0_18px_45px_-24px_rgba(71,85,105,0.4)]" },
+  { name: "Gold", amount: "$10,000+", icon: Crown, tone: "border-amber-500/35 bg-gradient-to-br from-amber-50 via-white to-yellow-100 text-amber-950", accent: "bg-amber-500", glow: "hover:shadow-[0_18px_45px_-24px_rgba(217,119,6,0.42)]" },
+  { name: "Diamond", amount: "1 BTC", icon: Gem, tone: "border-cyan-500/30 bg-gradient-to-br from-cyan-50 via-white to-sky-100 text-sky-950", accent: "bg-cyan-600", glow: "hover:shadow-[0_18px_45px_-24px_rgba(8,145,178,0.4)]" },
+];
+
+export function Plans() {
+  return (
+    <section id="plans" className="border-t border-border/60 bg-surface-alt py-20 sm:py-24">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <SectionHead center eyebrow="Plans" title="Find your place in the market" body="Choose the plan that matches your starting allocation." />
+        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {PLANS.map(({ name, amount, icon: Icon, tone, accent, glow }, i) => (
+            <Reveal key={name} delay={i * 80} className={`group relative overflow-hidden rounded-2xl border ${tone} ${glow} transition-all duration-300 hover:-translate-y-1.5`}>
+              <div className="pointer-events-none absolute -right-10 -top-10 size-32 rounded-full bg-white/55 blur-2xl transition-transform duration-500 group-hover:scale-150" aria-hidden="true" />
+              <div className="relative p-5 sm:p-6">
+                <div className="flex items-center justify-between">
+                  <span className={`flex size-11 items-center justify-center rounded-xl ${accent} text-white shadow-sm`}><Icon className="size-5" /></span>
+                  <span className="text-xs font-semibold uppercase tracking-[0.16em] opacity-55">Orbit plan</span>
+                </div>
+                <h3 className="mt-6 text-xl font-semibold">{name}</h3>
+                <p className="mt-2 text-3xl font-bold tracking-tight tabular-nums">{amount}</p>
+                <p className="mt-1 text-sm opacity-65">Starting allocation</p>
+              </div>
+              <div className="relative flex items-center gap-3 border-t border-dashed border-current/20 px-5 py-4 sm:px-6">
+                <span className="absolute -left-2.5 top-1/2 size-5 -translate-y-1/2 rounded-full bg-surface-alt" aria-hidden="true" />
+                <span className="absolute -right-2.5 top-1/2 size-5 -translate-y-1/2 rounded-full bg-surface-alt" aria-hidden="true" />
+                <span className={`size-1.5 rounded-full ${accent}`} aria-hidden="true" />
+                <a href="/sign-up" className="inline-flex items-center gap-2 text-sm font-semibold transition-all group-hover:gap-3">
+                  Get started <ArrowRight className="size-4" />
+                </a>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* Illustrative entries only. These are not customer accounts or completed withdrawals. */
+const WITHDRAWAL_EXAMPLES = [
+  { name: "James Anderson", country: "United States", currency: "USD", amount: 25450 },
+  { name: "Michael Thompson", country: "United States", currency: "USD", amount: 32800 },
+  { name: "Emily Johnson", country: "United States", currency: "USD", amount: 21600 },
+  { name: "Daniel Wilson", country: "United States", currency: "USD", amount: 48250 },
+  { name: "Sophia Martinez", country: "United States", currency: "USD", amount: 27900 },
+  { name: "Robert Davis", country: "United States", currency: "USD", amount: 56700 },
+  { name: "Oliver Smith", country: "England", currency: "GBP", amount: 24500 },
+  { name: "Charlotte Brown", country: "England", currency: "GBP", amount: 38200 },
+  { name: "Harry Williams", country: "England", currency: "GBP", amount: 21750 },
+  { name: "Amelia Taylor", country: "England", currency: "GBP", amount: 45900 },
+  { name: "Thabo Mokoena", country: "South Africa", currency: "ZAR", amount: 85000 },
+  { name: "Lerato Nkosi", country: "South Africa", currency: "ZAR", amount: 125500 },
+  { name: "João Silva", country: "Portugal", currency: "EUR", amount: 23800 },
+  { name: "Maria Costa", country: "Portugal", currency: "EUR", amount: 34600 },
+  { name: "Francisco Santos", country: "Portugal", currency: "EUR", amount: 52400 },
+];
+
+export function WithdrawalExamples() {
+  return (
+    <section className="border-t border-border/60 bg-surface py-20 sm:py-24" aria-labelledby="withdrawal-examples-title">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_18px_50px_-32px_rgba(35,15,80,0.3)]">
+          <div className="flex flex-col gap-3 border-b border-border px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+            <h2 id="withdrawal-examples-title" className="text-2xl font-semibold tracking-tight sm:text-3xl">Withdrawal success</h2>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[600px] text-left text-sm">
+              <thead className="bg-surface-alt text-xs uppercase tracking-wide text-text-muted">
+                <tr>
+                  <th className="px-4 py-3 font-semibold">Name</th>
+                  <th className="px-4 py-3 font-semibold">Country</th>
+                  <th className="px-4 py-3 text-right font-semibold">Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                {WITHDRAWAL_EXAMPLES.map((entry) => (
+                  <tr key={entry.name} className="border-t border-border/70 transition-colors hover:bg-surface-alt/70">
+                    <td className="px-4 py-3.5 font-medium text-text">{entry.name}</td>
+                    <td className="px-4 py-3.5 text-text-muted">{entry.country}</td>
+                    <td className="px-4 py-3.5 text-right font-semibold tabular-nums text-text">{new Intl.NumberFormat("en-US", { style: "currency", currency: entry.currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(entry.amount)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </section>
   );
