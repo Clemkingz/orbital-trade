@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AlertTriangle } from "lucide-react";
 import { Logo } from "@orbit/ui/components/brand/Logo";
 import { BRAND, RISK_WARNING } from "@orbit/ui/lib/config";
+import { mainModule } from "node:process";
 
 const COLS = [
   { title: "Product", links: [["How it works", "/#how-it-works"], ["Traders", "/#traders"], ["Market news", "/#news"], ["Security", "/#security"]] },
