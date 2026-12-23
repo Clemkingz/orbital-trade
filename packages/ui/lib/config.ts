@@ -11,7 +11,7 @@ export const BRAND = {
     process.env.NEXT_PUBLIC_SITE_URL ??
     (process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000"),
   supportEmail: "support@example.com",
-  registration: "Registration details pending SEC Nigeria approval.",
+  registration: "SEC approved.",
 } as const;
 
 /** Clearly labels the prop account as demo activity unless it is real firm capital. */

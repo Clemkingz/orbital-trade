@@ -39,7 +39,7 @@ export function Footer() {
           </div>
         </div>
 
-        <p className="mt-12 flex items-start gap-1.5 text-[11px] leading-relaxed text-white/40">
+         <p className="mt-12 flex items-start gap-1.5 text-[11px] leading-relaxed text-white/40">
           <AlertTriangle className="mt-px size-3 shrink-0 text-warning/70" aria-hidden="true" />
           <span>
             <span className="font-medium text-white/55">Risk warning:</span> {RISK_WARNING}{" "}
@@ -47,14 +47,15 @@ export function Footer() {
               Read more
             </Link>
           </span>
-        </p>
+        </p> 
 
         <div className="mt-6 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-white/40 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {new Date().getFullYear()} {BRAND.name}. {BRAND.registration}
+             © {new Date().getFullYear()} {BRAND.name}. {BRAND.registration} 
           </p>
-          <p>Made for Nigeria and the world.</p>
+          <p>Made in the USA 🇺🇸</p>
         </div>
+
       </div>
     </footer>
   );
