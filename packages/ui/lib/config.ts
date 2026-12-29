@@ -16,7 +16,7 @@ export const BRAND = {
 
 /** Clearly labels the prop account as demo activity unless it is real firm capital. */
 export const PROP_ACCOUNT_LABEL =
-  process.env.NEXT_PUBLIC_PROP_ACCOUNT_MODE === "firm" ? "Prop account · firm capital" : "Demo prop account";
+  process.env.NEXT_PUBLIC_PROP_ACCOUNT_MODE === "firm" ? "Prop account · firm capital" : "trade account";
 
 /** FR-1.6 — set NEXT_PUBLIC_INDEX_DELAYED=false once the licence gives real-time index data. */
 export const INDEX_DATA_DELAYED = process.env.NEXT_PUBLIC_INDEX_DELAYED !== "false";
