@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowLeft, Ban, Bitcoin, Check, CircleCheck, Coins, ExternalLink, Eye, HelpCircle, Inbox, KeyRound, Search, ShieldAlert, X } from "lucide-react";
+import { ArrowLeft, Ban, Bitcoin, Check, CircleCheck, Coins, ExternalLink, Eye, HelpCircle, Inbox, KeyRound, Megaphone, Search, ShieldAlert, X } from "lucide-react";
 import type { AdjustmentReason } from "@orbit/shared";
 import { AllocationCard, BalanceCard, DepositedCard, LedgerList, ProfitCard } from "@orbit/ui/components/account/AccountCards";
 import { Button } from "@orbit/ui/components/ui/Button";
@@ -27,6 +27,27 @@ export function UsersAdmin() {
   const { data: pending } = useApi<PendingAdjustment[]>("/admin/adjustments");
   const { data: me } = useAdminMe();
   const [busy, setBusy] = useState<string | null>(null);
+  const [announcementUser, setAnnouncementUser] = useState<UserRow | null>(null);
+  const [announcement, setAnnouncement] = useState({ title: "", body: "" });
+  const [announcementLoading, setAnnouncementLoading] = useState(false);
+  const [announcementTouched, setAnnouncementTouched] = useState(false);
+
+  async function sendAnnouncement() {
+    setAnnouncementTouched(true);
+    if (announcement.title.trim().length < 3 || announcement.body.trim().length < 5) return;
+    setAnnouncementLoading(true);
+    try {
+      await api(`/admin/users/${announcementUser!.id}/announcement`, { json: { title: announcement.title.trim(), body: announcement.body.trim() } });
+      setAnnouncementUser(null);
+      setAnnouncement({ title: "", body: "" });
+      setAnnouncementTouched(false);
+      toast.success("Announcement sent", { description: `Sent to ${announcementUser!.firstName} ${announcementUser!.lastName}.` });
+    } catch (e) {
+      toast.error("Announcement not sent", { description: errorMessage(e) });
+    } finally {
+      setAnnouncementLoading(false);
+    }
+  }
 
   async function decide(p: PendingAdjustment, approve: boolean) {
     setBusy(p.id + approve);
@@ -95,7 +116,7 @@ export function UsersAdmin() {
                   <th className="px-3 py-3 text-right font-medium">Balance (BTC)</th>
                   <th className="px-3 py-3 text-right font-medium">Balance (local)</th>
                   <th className="px-3 py-3 font-medium">Joined</th>
-                  <th className="px-5 py-3" />
+                  <th className="px-5 py-3 text-right font-medium">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -113,9 +134,12 @@ export function UsersAdmin() {
                     <td className="tabular px-3 py-3 text-right text-text-muted">{fmtFiat(u.balanceFiat, u.currency)}</td>
                     <td className="px-3 py-3 text-text-muted">{fmtDate(u.createdAt)}</td>
                     <td className="px-5 py-3 text-right">
-                      <Link href={`/users/${u.id}`} className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">
-                        <Eye className="size-4" /> Open
-                      </Link>
+                      <div className="inline-flex items-center gap-3">
+                        <Button size="sm" variant="secondary" icon={<Megaphone className="size-3.5" />} onClick={() => setAnnouncementUser(u)}>Announce</Button>
+                        <Link href={`/users/${u.id}`} className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">
+                          <Eye className="size-4" /> Open
+                        </Link>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -124,6 +148,19 @@ export function UsersAdmin() {
           </div>
         )}
       </Card>
+      <Modal
+        open={!!announcementUser}
+        onOpenChange={(open) => { if (!open) { setAnnouncementUser(null); setAnnouncementTouched(false); } }}
+        title={announcementUser ? `Announcement for ${announcementUser.firstName}` : "Announcement"}
+        description={announcementUser?.email}
+        footer={<><Button size="md" variant="secondary" onClick={() => setAnnouncementUser(null)}>Cancel</Button><Button size="md" loading={announcementLoading} loadingText="Sending…" icon={<Megaphone className="size-4" />} onClick={sendAnnouncement}>Send announcement</Button></>}
+      >
+        <div className="space-y-4">
+          <Field label="Title" placeholder="Account update" value={announcement.title} onChange={(e) => setAnnouncement((a) => ({ ...a, title: e.target.value }))} error={announcementTouched && announcement.title.trim().length < 3 ? "Enter a title with at least 3 characters." : undefined} />
+          <TextArea label="Message" placeholder="Write the announcement for this user…" value={announcement.body} onChange={(e) => setAnnouncement((a) => ({ ...a, body: e.target.value }))} error={announcementTouched && announcement.body.trim().length < 5 ? "Enter a message with at least 5 characters." : undefined} />
+          <p className="text-xs text-text-muted">This appears in the selected user’s dashboard notifications.</p>
+        </div>
+      </Modal>
     </>
   );
 }

@@ -272,12 +272,10 @@ model Trader {
   photoUrl            String?            @map("photo_url")
   hue                 Int                @default(262)
   yearsExperience     Int                @map("years_experience")
-  typicalTradeSizeBtc Decimal            @map("typical_trade_size_btc")
   bio                 String
   strategy            String
   riskLevel           Int                @map("risk_level") // 1–5
   minAllocation       Decimal            @map("min_allocation")
-  feePct              Decimal            @map("fee_pct")
   tradingAccountId    String?            @map("trading_account_id")
   active              Boolean            @default(true)
   demo                Boolean            @default(false)

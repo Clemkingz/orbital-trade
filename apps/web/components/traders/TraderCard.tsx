@@ -53,7 +53,6 @@ export function TraderCard({ trader, href, action, compact }: { trader: Trader; 
           <Stat label="Win rate" value={`${s.winRate.toFixed(0)}%`} />
           <Stat label="Wins / losses" value={<><span className="text-success">{s.wins}</span> / <span className="text-danger">{s.losses}</span></>} />
           <Stat label="Max drawdown" value={`${s.maxDrawdown.toFixed(1)}%`} tone="down" />
-          <Stat label="Typical size" value={fmtBtc(trader.typicalTradeSizeBtc, 2)} />
         </div>
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-text-muted">

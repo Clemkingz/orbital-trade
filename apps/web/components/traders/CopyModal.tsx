@@ -76,7 +76,7 @@ export function CopyModal({ trader, open, onOpenChange }: { trader: Trader; open
         <Avatar name={trader.name} initials={initialsOf(trader.name)} hue={trader.hue} src={trader.photoUrl} size={44} />
         <div className="text-sm">
           <p className="font-semibold">{trader.name}</p>
-          <p className="text-text-muted">Fee {trader.feePct}% of profits · Min {fmtBtc(trader.minAllocation, 3)}</p>
+          <p className="text-text-muted">Min allocation {fmtBtc(trader.minAllocation, 3)}</p>
         </div>
       </div>
       <div className="mt-5 space-y-4">

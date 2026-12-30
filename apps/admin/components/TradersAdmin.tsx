@@ -16,7 +16,7 @@ import type { Trader } from "@orbit/ui/lib/types";
 
 type Draft = Omit<Trader, "id" | "copiers" | "stats" | "demo"> & { id?: string };
 
-const blank = (): Draft => ({ name: "", photoUrl: null, hue: Math.floor(Math.random() * 360), yearsExperience: 1, typicalTradeSizeBtc: 0.1, bio: "", strategy: "", riskLevel: 3, minAllocation: 0.005, feePct: 15, active: true });
+const blank = (): Draft => ({ name: "", photoUrl: null, hue: Math.floor(Math.random() * 360), yearsExperience: 1, bio: "", strategy: "", riskLevel: 3, minAllocation: 0.005, active: true });
 const initials = (n: string) => n.split(" ").map((p) => p[0]).join("").slice(0, 2).toUpperCase() || "?";
 /** datetime-local value with seconds, so a trade logged "just now" doesn't round back past recent copiers. */
 const localInput = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 19);
@@ -83,9 +83,7 @@ export function TradersAdmin() {
   async function save() {
     if (!edit) return;
     if (!edit.name.trim() || !edit.bio.trim() || !edit.strategy.trim()) return toast.error("Name, bio and strategy are required");
-    if (!(edit.typicalTradeSizeBtc > 0)) return toast.error("Typical trade size must be more than 0 BTC", { description: "Use a decimal, e.g. 0.35" });
     if (!(edit.minAllocation > 0)) return toast.error("Minimum allocation must be more than 0 BTC", { description: "Use a decimal, e.g. 0.005" });
-    if (edit.feePct < 0 || edit.feePct > 50) return toast.error("Fee must be between 0 and 50%");
     setSaving(true);
     try {
       const { id, ...body } = edit;
@@ -102,7 +100,7 @@ export function TradersAdmin() {
 
   function openLog(t: Trader) {
     const now = new Date();
-    setTrade({ side: "BUY", entry: "", exit: "", size: String(t.typicalTradeSizeBtc), opened: localInput(new Date(now.getTime() - 30_000)), closed: localInput(now) });
+    setTrade({ side: "BUY", entry: "", exit: "", size: "", opened: localInput(new Date(now.getTime() - 30_000)), closed: localInput(now) });
     setLogFor(t);
   }
 
@@ -156,7 +154,7 @@ export function TradersAdmin() {
                         <Avatar name={t.name} initials={initials(t.name)} hue={t.hue} src={t.photoUrl} size={36} />
                         <div>
                           <p className="font-medium">{t.name}</p>
-                          <p className="text-xs text-text-muted">{t.yearsExperience} yrs · fee {t.feePct}% {t.demo && "· demo"}</p>
+                          <p className="text-xs text-text-muted">{t.yearsExperience} yrs {t.demo && "· demo"}</p>
                         </div>
                       </div>
                     </td>
@@ -205,10 +203,8 @@ export function TradersAdmin() {
             </div>
             <Field label="Name" value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} />
             <Field label="Years of experience" type="number" min={0} value={edit.yearsExperience} onChange={(e) => setEdit({ ...edit, yearsExperience: Number(e.target.value) })} />
-            <DecimalField key={`size-${edit.id ?? "new"}`} label="Typical trade size (BTC)" decimals={8} suffix="BTC" value={edit.typicalTradeSizeBtc} onValue={(n) => setEdit((d) => d && { ...d, typicalTradeSizeBtc: n })} hint="e.g. 0.35" />
             <DecimalField key={`min-${edit.id ?? "new"}`} label="Minimum allocation (BTC)" decimals={8} suffix="BTC" value={edit.minAllocation} onValue={(n) => setEdit((d) => d && { ...d, minAllocation: n })} hint="e.g. 0.005" />
             <SelectField label="Risk level" value={String(edit.riskLevel)} onChange={(e) => setEdit({ ...edit, riskLevel: Number(e.target.value) })} options={[1, 2, 3, 4, 5].map((n) => ({ value: String(n), label: `${n} – ${["Very low", "Low", "Medium", "High", "Very high"][n - 1]}` }))} />
-            <DecimalField key={`fee-${edit.id ?? "new"}`} label="Fee (% of profits)" decimals={2} suffix="%" value={edit.feePct} onValue={(n) => setEdit((d) => d && { ...d, feePct: n })} hint="e.g. 12.5" />
             <TextArea className="sm:col-span-2" label="Strategy" value={edit.strategy} onChange={(e) => setEdit({ ...edit, strategy: e.target.value })} />
             <TextArea className="sm:col-span-2" label="Bio" value={edit.bio} onChange={(e) => setEdit({ ...edit, bio: e.target.value })} />
           </div>
@@ -224,7 +220,7 @@ export function TradersAdmin() {
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <SelectField label="Side" value={trade.side} onChange={(e) => setTrade({ ...trade, side: e.target.value })} options={[{ value: "BUY", label: "Buy (long)" }, { value: "SELL", label: "Sell (short)" }]} />
-          <Field label="Size (BTC)" inputMode="decimal" value={trade.size} onChange={(e) => setTrade({ ...trade, size: e.target.value.replace(",", ".").replace(/[^\d.]/g, "") })} hint={logFor ? `Typical: ${fmtBtc(logFor.typicalTradeSizeBtc, 2)}` : undefined} />
+          <Field label="Trade size (BTC)" inputMode="decimal" value={trade.size} onChange={(e) => setTrade({ ...trade, size: e.target.value.replace(",", ".").replace(/[^\d.]/g, "") })} />
           <Field label="Entry price (USD)" inputMode="decimal" placeholder="96000" value={trade.entry} onChange={(e) => setTrade({ ...trade, entry: e.target.value })} />
           <Field label="Exit price (USD)" inputMode="decimal" placeholder="97200" value={trade.exit} onChange={(e) => setTrade({ ...trade, exit: e.target.value })} hint={pct != null ? <span className={pct >= 0 ? "text-success" : "text-danger"}>{fmtPct(pct)} {pct >= 0 ? "win" : "loss"}</span> : undefined} />
           <Field label="Opened" type="datetime-local" step={1} value={trade.opened} onChange={(e) => setTrade({ ...trade, opened: e.target.value })} />

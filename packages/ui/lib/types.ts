@@ -52,6 +52,8 @@ export type Segment = "all" | "unverified" | "verified" | "copiers";
 
 export interface Announcement {
   id: string;
+  /** When present, this announcement is visible only to the matching account. */
+  userId?: string;
   title: string;
   body: string;
   segment: Segment;
@@ -124,12 +126,10 @@ export interface Trader {
   photoUrl: string | null;
   hue: number;
   yearsExperience: number;
-  typicalTradeSizeBtc: number;
   bio: string;
   strategy: string;
   riskLevel: number;
   minAllocation: number;
-  feePct: number;
   active: boolean;
   demo: boolean;
   copiers: number;

@@ -66,12 +66,10 @@ export interface MTrader {
   photoUrl: string | null;
   hue: number;
   yearsExperience: number;
-  typicalTradeSizeBtc: number;
   bio: string;
   strategy: string;
   riskLevel: number;
   minAllocation: number;
-  feePct: number;
   active: boolean;
   demo: boolean;
   createdAt: string;

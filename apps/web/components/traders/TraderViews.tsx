@@ -125,9 +125,7 @@ export function TraderProfile({ id }: { id: string }) {
               {[
                 ["Strategy", trader.strategy],
                 ["Risk level", <RiskMeter key="r" level={trader.riskLevel} />],
-                ["Typical trade size", fmtBtc(trader.typicalTradeSizeBtc, 2)],
                 ["Minimum allocation", fmtBtc(trader.minAllocation, 3)],
-                ["Performance fee", `${trader.feePct}%`],
               ].map(([k, v]) => (
                 <div key={String(k)} className="flex justify-between gap-4">
                   <dt className="text-text-muted">{k}</dt>

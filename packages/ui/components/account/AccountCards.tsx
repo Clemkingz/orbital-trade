@@ -70,7 +70,7 @@ export function ProfitCard({ d, label = "Profit" }: { d: Dashboard; label?: stri
       value={d.profit}
       currency={d.currency}
       tone={d.profit.btc === 0 ? undefined : down ? "down" : "up"}
-      hint="From copied trades, after fees. Converted to BTC when each trade closes."
+      hint="From copied trades. Converted to BTC when each trade closes."
     />
   );
 }

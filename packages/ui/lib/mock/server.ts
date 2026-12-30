@@ -90,7 +90,7 @@ function dashboardFor(s: MState, user: MUser) {
     ...balances,
     recent: entries.slice(0, 8),
     tiles: s.config.tiles,
-    announcements: s.config.announcements.filter((a) => segments.includes(a.segment)),
+    announcements: s.config.announcements.filter((a) => a.userId ? a.userId === user.id : segments.includes(a.segment)),
     copies: copies.map((c) => {
       const t = s.traders.find((x) => x.id === c.traderId)!;
       return { id: c.id, status: c.status, allocationBtc: c.allocationBtc, stopLossPct: c.stopLossPct, pnlBtc: pnl[c.traderId] ?? 0, trader: { id: t.id, name: t.name, photoUrl: t.photoUrl, hue: t.hue } };
@@ -128,7 +128,7 @@ const traderView = (s: MState, id: string) => {
 
 /**
  * FR-7.4 — mirror a closed trade to every active copier. Each copier's profit is calculated in
- * USD from the trade prices, converted to BTC at the exit price, and posted as TRADE_PNL (+ FEE).
+ * USD from the trade prices, converted to BTC at the exit price, and posted as TRADE_PNL.
  */
 function mirror(s: MState, trade: MTrade) {
   const trader = s.traders.find((t) => t.id === trade.traderId)!;
@@ -139,7 +139,6 @@ function mirror(s: MState, trade: MTrade) {
     const pnlBtc = r8((sub.allocationBtc * LIMITS.positionFraction * trade.entry * r) / trade.exit);
     if (pnlBtc === 0) continue;
     post(s, user, { type: "TRADE_PNL", amountBtc: pnlBtc, reference: `trader:${trader.id}`, note: `${trader.name} · ${trade.side} ${trade.entry.toLocaleString()} → ${trade.exit.toLocaleString()}`, createdBy: "system" });
-    if (pnlBtc > 0 && trader.feePct > 0) post(s, user, { type: "FEE", amountBtc: -r8(pnlBtc * (trader.feePct / 100)), reference: `trader:${trader.id}`, note: `Performance fee ${trader.feePct}%`, createdBy: "system" });
     const fiat = r2(pnlBtc * btcPriceIn(user.currency));
     notify(s, user, pnlBtc > 0 ? `Profit from ${trader.name}` : `Loss from ${trader.name}`, `A copied trade closed: ${pnlBtc > 0 ? "+" : ""}${pnlBtc} BTC (≈ ${fiat.toLocaleString()} ${user.currency}).`);
     // Stop-loss
@@ -604,6 +603,20 @@ on("POST", "/admin/users/:id/adjust", ({ s, body: b, params: [id] }) => {
   return { status: "posted", amountBtc: btc };
 });
 
+on("POST", "/admin/users/:id/announcement", ({ s, body: b, params: [id] }) => {
+  const a = requireAdmin(s);
+  const u = s.users.find((x) => x.id === id && x.role === "USER");
+  if (!u) fail(404, "User not found.");
+  const title = String(b.title ?? "").trim();
+  const body = String(b.body ?? "").trim();
+  if (title.length < 3 || title.length > 100) fail(400, "Title must be between 3 and 100 characters.");
+  if (body.length < 5 || body.length > 2000) fail(400, "Message must be between 5 and 2000 characters.");
+  s.config.announcements.unshift({ id: randomId("an"), userId: u!.id, title, body, segment: "all", kind: "announcement", tone: "info", createdAt: now() });
+  notify(s, u!, title, body);
+  audit(s, a, "user.announcement", `${u!.email}: ${title}`);
+  return { ok: true };
+});
+
 on("GET", "/admin/adjustments", ({ s }) => {
   requireAdmin(s);
   return s.pending
@@ -698,8 +711,8 @@ on("GET", "/admin/traders", ({ s }) => {
   return s.traders.map((t) => traderView(s, t.id));
 });
 const traderFields = (b: Body) => ({
-  name: String(b.name).trim(), photoUrl: (b.photoUrl as string) || null, hue: Number(b.hue) || 262, yearsExperience: Number(b.yearsExperience) || 0, typicalTradeSizeBtc: Number(b.typicalTradeSizeBtc) || 0.1,
-  bio: String(b.bio ?? ""), strategy: String(b.strategy ?? ""), riskLevel: Math.min(5, Math.max(1, Number(b.riskLevel) || 3)), minAllocation: Number(b.minAllocation) || 0.001, feePct: Number(b.feePct) || 0, active: b.active !== false,
+  name: String(b.name).trim(), photoUrl: (b.photoUrl as string) || null, hue: Number(b.hue) || 262, yearsExperience: Number(b.yearsExperience) || 0,
+  bio: String(b.bio ?? ""), strategy: String(b.strategy ?? ""), riskLevel: Math.min(5, Math.max(1, Number(b.riskLevel) || 3)), minAllocation: Number(b.minAllocation) || 0.001, active: b.active !== false,
 });
 on("POST", "/admin/traders", ({ s, body: b }) => {
   const a = requireAdmin(s);
